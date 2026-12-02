@@ -10,7 +10,7 @@
   <title>Add a project — Ishan Gokhale</title>
   <link rel="stylesheet" href="/fonts.css?v=4">
   <link rel="stylesheet" href="/upload/upload.css?v=1">
-  <script src="/upload/upload.js?v=1" defer></script>
+  <script type="module" src="/upload/upload.js?v=3"></script>
 </head>
 <body>
   <header class="masthead"><a href="/">Ishan Gokhale</a><span>Portfolio</span></header>
@@ -21,15 +21,31 @@
       <p>A photo, a few details, and its place in your portfolio.</p>
     </section>
 
+    <section id="preview-notice" class="panel" hidden aria-labelledby="preview-notice-heading">
+      <h2 id="preview-notice-heading">Open your live uploader</h2>
+      <p>This is a preview. To connect GitHub and publish a project, use the upload page on your portfolio.</p>
+      <a class="button" href="https://ishangokhale.com/upload/">Open portfolio uploader</a>
+    </section>
+
     <section id="unlock-panel" class="panel" aria-labelledby="unlock-heading">
-      <h2 id="unlock-heading">Your publishing key</h2>
-      <p class="muted">Enter your key to add work to the website.</p>
+      <h2 id="unlock-heading">Connect your portfolio</h2>
+      <p class="muted">Connect this device to GitHub to add your work. Your website updates automatically.</p>
+      <details class="setup">
+        <summary>One-time setup</summary>
+        <ol>
+          <li><a href="https://github.com/settings/personal-access-tokens/new?name=Ishan+portfolio+publisher&amp;target_name=ishan-gokhale-ai&amp;contents=write&amp;expires_in=365" target="_blank" rel="noopener noreferrer">Create a fine-grained GitHub token</a> while signed in as <strong>ishan-gokhale-ai</strong>.</li>
+          <li>Under <strong>Repository access</strong>, choose <strong>Only select repositories</strong>, then <strong>ishan-portfolio</strong>.</li>
+          <li>Set <strong>Contents</strong> to <strong>Read and write</strong>, generate the token, and paste it below.</li>
+        </ol>
+        <p class="helper">The setup link suggests a one-year expiration. Save the token in your password manager; you can replace it when it expires.</p>
+      </details>
       <form id="unlock-form" method="post" action="/upload/">
         <input class="visually-hidden" name="username" autocomplete="username" value="Ishan Gokhale" tabindex="-1" aria-hidden="true">
-        <label for="publishing-key">Publishing key</label>
+        <label for="publishing-key">GitHub token</label>
         <input id="publishing-key" type="password" name="password" autocomplete="current-password" required autocapitalize="none" spellcheck="false">
         <label class="checkbox"><input id="remember-key" type="checkbox"> Remember on this device</label>
-        <button id="unlock-button" type="submit">Continue</button>
+        <p class="helper">Remembering saves the token in this browser. Disconnect removes the saved copy. The token is sent only to GitHub.</p>
+        <button id="unlock-button" type="submit">Connect to GitHub</button>
       </form>
       <p id="unlock-status" class="status" role="status" aria-live="polite"></p>
     </section>
@@ -37,7 +53,7 @@
     <form id="project-form" hidden>
       <div class="form-layout">
         <section class="panel details" aria-labelledby="details-heading">
-          <div class="section-heading"><h2 id="details-heading">Project details</h2><button type="button" class="text-button" id="lock-button">Lock</button></div>
+          <div class="section-heading"><h2 id="details-heading">Project details</h2><button type="button" class="text-button" id="lock-button">Disconnect</button></div>
           <label for="photo">Photo</label>
           <input id="photo" name="photo" type="file" accept="image/*" required aria-describedby="photo-help">
           <p class="helper" id="photo-help">Choose one photo from your library or take a new one. Its proportions stay the same.</p>

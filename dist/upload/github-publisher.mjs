@@ -1,8 +1,8 @@
+// A static browser publisher. The token stays on the device and is sent only to GitHub.
 // The only write destination is this portfolio's production branch.
 const REPOSITORY = 'ishan-gokhale-ai/ishan-portfolio';
 const BRANCH = 'main';
 const MAX_IMAGE = 8 * 1024 * 1024;
-const MAX_REQUEST = MAX_IMAGE + 64 * 1024;
 const MAX_ATTEMPTS = 3;
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 const encoder = new TextEncoder();
@@ -14,50 +14,9 @@ class GitHubError extends Error {
   constructor(status) { super('GitHub request failed'); this.status = status; }
 }
 const fail = (status, message) => { throw new HttpError(status, message); };
-const response = (status, data, extra = {}) => new Response(JSON.stringify(data), {
-  status,
-  headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store',
-    'X-Content-Type-Options': 'nosniff', ...extra },
-});
 const sha256 = async bytes => new Uint8Array(await crypto.subtle.digest('SHA-256', bytes));
 const hex = bytes => Array.from(bytes, b => b.toString(16).padStart(2, '0')).join('');
 const isSha = value => typeof value === 'string' && /^[a-f0-9]{40}$/i.test(value);
-
-async function authorized(request, token) {
-  const match = /^Bearer ([^\s]+)$/i.exec(request.headers.get('Authorization') || '');
-  if (!match || match[1].length > 512) return false;
-  const [expected, supplied] = await Promise.all([sha256(encoder.encode(token)), sha256(encoder.encode(match[1]))]);
-  let different = 0;
-  for (let i = 0; i < expected.length; i++) different |= expected[i] ^ supplied[i];
-  return different === 0;
-}
-
-async function boundedBody(request) {
-  const length = request.headers.get('Content-Length');
-  if (length && (!/^\d+$/.test(length) || Number(length) > MAX_REQUEST)) {
-    fail(413, 'The upload is too large. Choose an image under 8 MB.');
-  }
-  if (!request.body) fail(400, 'Choose a photo to upload.');
-  const reader = request.body.getReader();
-  const chunks = [];
-  let size = 0;
-  try {
-    while (true) {
-      const { value, done } = await reader.read();
-      if (done) break;
-      size += value.byteLength;
-      if (size > MAX_REQUEST) {
-        await reader.cancel();
-        fail(413, 'The upload is too large. Choose an image under 8 MB.');
-      }
-      chunks.push(value);
-    }
-  } finally { reader.releaseLock(); }
-  const bytes = new Uint8Array(size);
-  let offset = 0;
-  for (const chunk of chunks) { bytes.set(chunk, offset); offset += chunk.byteLength; }
-  return bytes;
-}
 
 // Parse the JPEG structure, including progressive scans, and remove metadata.
 // The client renders orientation into the pixels before sending its JPEG.
@@ -124,19 +83,10 @@ function cleanJpeg(bytes) {
   bad();
 }
 
-async function readUpload(request) {
-  const type = request.headers.get('Content-Type') || '';
-  if (!/^multipart\/form-data\s*;/i.test(type)) fail(415, 'Send a photo and its details as a form upload.');
-  const body = await boundedBody(request);
-  let form;
-  try { form = await new Response(body, { headers: { 'Content-Type': type } }).formData(); }
-  catch { fail(400, 'The upload could not be read. Please select the photo again.'); }
-  const allowed = new Set(['image', 'title', 'wood', 'description', 'position', 'request_id']);
-  for (const key of form.keys()) {
-    if (!allowed.has(key) || form.getAll(key).length !== 1) fail(400, 'The upload contains invalid or repeated fields.');
-  }
+async function readUpload(fields) {
+  if (!fields || typeof fields !== 'object') fail(400, 'Enter the project details and choose a photo.');
   const field = (name, limit) => {
-    const value = form.get(name);
+    const value = fields[name];
     if (typeof value !== 'string' || !value.trim()) fail(400, `Please enter ${name === 'wood' ? 'the wood type' : name === 'request_id' ? 'a valid upload ID' : name === 'position' ? 'a placement' : `a ${name}`}.`);
     const trimmed = value.trim();
     if (Array.from(trimmed).length > limit || /[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]/.test(trimmed) || (name !== 'description' && /[\r\n]/.test(trimmed))) {
@@ -148,8 +98,8 @@ async function readUpload(request) {
   const position = field('position', 240), requestId = field('request_id', 36).toLowerCase();
   if (!UUID.test(requestId)) fail(400, 'The upload ID must be a UUID.');
   if (!['first', 'last'].includes(position) && !/^after:.+/.test(position)) fail(400, 'Choose a valid placement.');
-  const file = form.get('image');
-  if (!file || typeof file === 'string' || typeof file.arrayBuffer !== 'function' || file.type.toLowerCase() !== 'image/jpeg') {
+  const file = fields.image;
+  if (!(file instanceof Blob) || file.type.toLowerCase() !== 'image/jpeg') {
     fail(400, 'Choose a JPEG photo.');
   }
   if (!file.size || file.size > MAX_IMAGE) fail(413, 'Choose a photo under 8 MB.');
@@ -168,12 +118,12 @@ function base64(bytes) {
   return btoa(chunks.join(''));
 }
 
-function github(fetcher, token) {
+function github(fetcher, token, signal) {
   return async (path, method = 'GET', data) => {
+    if (signal?.aborted) throw new DOMException('Aborted', 'AbortError');
     const result = await fetcher(`https://api.github.com/repos/${REPOSITORY}${path}`, {
-      method,
+      method, mode: 'cors', credentials: 'omit', cache: 'no-store', redirect: 'error', signal,
       headers: { Authorization: `Bearer ${token}`, Accept: 'application/vnd.github+json',
-        'X-GitHub-Api-Version': '2022-11-28', 'User-Agent': 'Ishan-Portfolio-Publisher',
         ...(data === undefined ? {} : { 'Content-Type': 'application/json' }) },
       ...(data === undefined ? {} : { body: JSON.stringify(data) }),
     });
@@ -206,17 +156,21 @@ async function snapshot(api) {
   return { head, tree: commit.tree.sha, content, photos };
 }
 
-const publishing = (upload, commit, idempotent = false) => response(202, {
+const publishing = (upload, commit, idempotent = false) => ({
   status: 'publishing', id: upload.id, url: `https://ishangokhale.com/#${upload.id}`, commit, ...(idempotent ? { idempotent: true } : {}),
 });
 
-async function publish(api, upload) {
+async function publishUpload(api, upload) {
   let imageBlob;
   for (let attempt = 0; attempt < MAX_ATTEMPTS; attempt++) {
     const current = await snapshot(api);
     const existing = current.content.find(p => p.id === upload.id);
     if (existing) {
-      if (existing.upload_sha256 !== upload.fingerprint) fail(409, 'This upload ID was already used for different content. Start a new upload.');
+      if (existing.upload_sha256 !== upload.fingerprint) {
+        const error = new HttpError(409, 'An earlier version of this draft was already submitted. Review it on your portfolio before adding another project.');
+        error.projectId = upload.id;
+        throw error;
+      }
       return publishing(upload, current.head, true);
     }
     let index;
@@ -260,34 +214,48 @@ async function publish(api, upload) {
   }
 }
 
-// Inject fetch only for tests; repository, branch and paths are never client-controlled.
-export function createHandler(fetcher = globalThis.fetch) {
-  return async ({ request, env = {} }) => {
+function safeError(error, signal) {
+  if (error instanceof HttpError) return error;
+  if (signal?.aborted || ['AbortError', 'TimeoutError'].includes(error?.name)) {
+    return new HttpError(408, 'The request timed out or was cancelled. Retry the same upload.');
+  }
+  if (error instanceof GitHubError) {
+    if (error.status === 401) return new HttpError(401, 'The GitHub token is invalid, expired, or revoked. Enter a new token.');
+    if (error.status === 403) return new HttpError(403, 'GitHub refused the request. Check this token’s repository access and Contents: Read and write permission, or try again later.');
+    if (error.status === 404) return new HttpError(404, 'This token cannot access the portfolio. Grant it access to ishan-gokhale-ai/ishan-portfolio.');
+    if (error.status === 429) return new HttpError(429, 'GitHub is receiving too many requests. Wait a little, then retry the same upload.');
+    if ([409, 422].includes(error.status)) return new HttpError(error.status, 'GitHub could not update the portfolio. Check that your token can write to the main branch, then retry.');
+  }
+  return new HttpError(502, 'The request to GitHub could not be completed. Please retry.');
+}
+
+// No account credentials or destination settings are embedded in this module.
+// Provide a repo-only fine-grained token locally, and a timeout signal per operation.
+export function createPublisher(token, fetcher = globalThis.fetch) {
+  if (typeof token !== 'string') fail(401, 'Enter your fine-grained GitHub token.');
+  const credential = token.trim();
+  if (credential.length > 512 || !/^github_pat_[A-Za-z0-9_]{20,}$/.test(credential)) {
+    fail(401, 'Enter a fine-grained GitHub token beginning with github_pat_.');
+  }
+  const operation = async (options, action) => {
+    const signal = options?.signal;
     try {
-      if (typeof env.PORTFOLIO_UPLOAD_TOKEN !== 'string' || env.PORTFOLIO_UPLOAD_TOKEN.length < 32 ||
-          env.PORTFOLIO_UPLOAD_TOKEN.length > 512 || /\s/.test(env.PORTFOLIO_UPLOAD_TOKEN) ||
-          typeof env.PORTFOLIO_GITHUB_TOKEN !== 'string' || !env.PORTFOLIO_GITHUB_TOKEN || /\s/.test(env.PORTFOLIO_GITHUB_TOKEN)) {
-        fail(503, 'Publishing is not configured yet.');
-      }
-      const origin = request.headers.get('Origin');
-      if (origin && origin !== new URL(request.url).origin) fail(403, 'Open the uploader on this website to publish.');
-      if (!await authorized(request, env.PORTFOLIO_UPLOAD_TOKEN)) fail(401, 'The publishing key is incorrect.');
-      if (!['GET', 'POST'].includes(request.method)) return response(405, { error: 'Use GET or POST.' }, { Allow: 'GET, POST' });
-      const api = github(fetcher, env.PORTFOLIO_GITHUB_TOKEN);
-      if (request.method === 'GET') {
+      if (signal?.aborted) throw new DOMException('Aborted', 'AbortError');
+      return await action(github(fetcher, credential, signal));
+    } catch (error) { throw safeError(error, signal); }
+  };
+  return {
+    listProjects(options = {}) {
+      return operation(options, async api => {
         const { content, photos } = await snapshot(api);
         const projects = content.map((p, i) => ({ id: p.id, title: p.title, wood: p.wood, thumbnail: photos[i].variants[0].path }));
         const positions = Object.fromEntries([['First', 'first'], ['Last', 'last'],
           ...projects.map((p, i) => [`After ${i + 1}. ${p.title}`, `after:${p.id}`])]);
-        return response(200, { projects, choices: Object.keys(positions), positions });
-      }
-      const upload = await readUpload(request);
-      return await publish(api, upload);
-    } catch (error) {
-      if (error instanceof HttpError) return response(error.status, { error: error.message });
-      return response(502, { error: 'The website could not complete the request. Please retry.' });
-    }
+        return { projects, choices: Object.keys(positions), positions };
+      });
+    },
+    publish(fields, options = {}) {
+      return operation(options, async api => publishUpload(api, await readUpload(fields)));
+    },
   };
 }
-
-export const onRequest = createHandler();

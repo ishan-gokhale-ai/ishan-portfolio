@@ -1,10 +1,16 @@
-'use strict';
+import { createPublisher } from './github-publisher.mjs?v=1';
 
 (() => {
   const el = id => document.getElementById(id);
-  const STORAGE_KEY = 'ishan-portfolio-upload-key';
-  const endpoint = '/api/publish';
+  const PORTFOLIO_ORIGIN = 'https://ishangokhale.com';
+  if (location.origin !== PORTFOLIO_ORIGIN) {
+    el('unlock-panel').hidden = true;
+    el('preview-notice').hidden = false;
+    return;
+  }
+  const STORAGE_KEY = 'ishan-portfolio-github-token';
   let key = '';
+  let publisher = null;
   let projects = [];
   let jpeg = null;
   let imageURL = null;
@@ -33,22 +39,10 @@
     const controller = new AbortController();
     const timeout = setTimeout(() => controller.abort(), 90000);
     try {
-      const response = await fetch(endpoint, {
-        ...options,
-        cache: 'no-store',
-        credentials: 'omit',
-        headers: { Authorization: `Bearer ${key}`, ...(options.headers || {}) },
-        signal: controller.signal,
-      });
-      const data = await response.json().catch(() => ({}));
-      if (!response.ok) {
-        const error = new Error(data.error || (response.status === 503
-          ? 'Publishing setup is not finished yet. Your photo has not been uploaded.'
-          : 'Could not connect to publishing. Please try again.'));
-        error.status = response.status;
-        throw error;
-      }
-      return data;
+      publisher ||= createPublisher(key);
+      return options.method === 'POST'
+        ? await publisher.publish(Object.fromEntries(options.body), { signal: controller.signal })
+        : await publisher.listProjects({ signal: controller.signal });
     } catch (error) {
       if (error.name === 'AbortError') throw new Error('The connection timed out. Keep this page open and try again; the same upload will not be added twice.');
       throw error;
@@ -91,6 +85,7 @@
   el('unlock-form').addEventListener('submit', async event => {
     event.preventDefault();
     key = el('publishing-key').value.trim();
+    publisher = null;
     el('unlock-button').disabled = true;
     status('unlock-status', 'Opening your portfolio…');
     try {
@@ -109,6 +104,7 @@
   el('lock-button').addEventListener('click', () => {
     if (busy) return;
     key = '';
+    publisher = null;
     rememberKey('');
     el('remember-key').checked = false;
     el('project-form').hidden = true;
@@ -193,7 +189,7 @@
     try {
       const result = await api({ method: 'POST', body: form });
       if (!/^upload-[a-f0-9-]+$/i.test(result.id || '')) throw new Error('The publishing response could not be verified. Try again with this page open.');
-      const projectPath = `/#${result.id}`;
+      const projectPath = `${PORTFOLIO_ORIGIN}/#${result.id}`;
       el('view-project').href = projectPath;
       el('view-project').textContent = 'View portfolio';
       el('success-heading').textContent = 'Your project is publishing.';
@@ -204,7 +200,13 @@
       checkPublished(result.id, ++pollVersion);
     } catch (error) {
       status('publish-status', error.message, true);
-      if (error.status === 401) status('publish-status', 'Your publishing key was not accepted. Tap Lock, enter the current key, and try again. Your photo and text stay here.', true);
+      if (error.status === 401) status('publish-status', 'Your GitHub token was not accepted. Tap Disconnect, enter a current token, and try again. Your photo and text stay here.', true);
+      if (/^upload-[a-f0-9-]+$/i.test(error.projectId || '')) {
+        const link = document.createElement('a');
+        link.href = `${PORTFOLIO_ORIGIN}/#${error.projectId}`;
+        link.textContent = 'Review your project';
+        el('publish-status').append(' ', link);
+      }
     } finally {
       busy = false;
       controls.forEach(control => { control.disabled = false; });
@@ -218,7 +220,7 @@
       await new Promise(resolve => setTimeout(resolve, 5000));
       if (version !== pollVersion) return;
       try {
-        const response = await fetch(`/?publishing=${encodeURIComponent(id)}&check=${attempt}`, { cache: 'no-store', credentials: 'omit', signal: AbortSignal.timeout(15000) });
+        const response = await fetch(`${PORTFOLIO_ORIGIN}/?publishing=${encodeURIComponent(id)}&check=${attempt}`, { cache: 'no-store', credentials: 'omit', signal: AbortSignal.timeout(15000) });
         if (response.ok) {
           const doc = new DOMParser().parseFromString(await response.text(), 'text/html');
           if (doc.getElementById(id)) {
@@ -260,11 +262,12 @@
     } catch (error) {
       if (error.status === 401) {
         key = '';
+        publisher = null;
         rememberKey('');
         el('remember-key').checked = false;
         el('success-panel').hidden = true;
         el('unlock-panel').hidden = false;
-        status('unlock-status', 'Enter your current publishing key to add another project.', true);
+        status('unlock-status', 'Enter a current GitHub token to add another project.', true);
         el('publishing-key').focus();
       } else el('success-detail').textContent = error.message;
     }
