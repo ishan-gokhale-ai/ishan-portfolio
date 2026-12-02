@@ -9,8 +9,8 @@
   <meta name="apple-mobile-web-app-title" content="My portfolio">
   <title>Add a project — Ishan Gokhale</title>
   <link rel="stylesheet" href="/fonts.css?v=4">
-  <link rel="stylesheet" href="/upload/upload.css?v=1">
-  <script type="module" src="/upload/upload.js?v=3"></script>
+  <link rel="stylesheet" href="/upload/upload.css?v=2">
+  <script type="module" src="/upload/upload.js?v=4"></script>
 </head>
 <body>
   <header class="masthead"><a href="/">Ishan Gokhale</a><span>Portfolio</span></header>
@@ -25,6 +25,21 @@
       <h2 id="preview-notice-heading">Open your live uploader</h2>
       <p>This is a preview. To connect GitHub and publish a project, use the upload page on your portfolio.</p>
       <a class="button" href="https://ishangokhale.com/upload/">Open portfolio uploader</a>
+    </section>
+
+    <section id="shared-photo-panel" class="panel shared-photo" hidden aria-labelledby="shared-photo-heading">
+      <p class="eyebrow">FROM PHOTOS</p>
+      <h2 id="shared-photo-heading">Bring in your shared photo</h2>
+      <p class="muted">Tap below, then choose Paste if your iPhone asks. You can review everything before publishing.</p>
+      <button id="import-photo" type="button">Import shared photo</button>
+      <img id="shared-photo-thumbnail" alt="Your imported photo" hidden>
+      <p id="shared-photo-status" class="status" role="status" aria-live="polite"></p>
+      <details id="paste-fallback" class="setup">
+        <summary>Having trouble importing?</summary>
+        <label for="paste-shared-photo">Paste the shared photo here</label>
+        <textarea id="paste-shared-photo" rows="2" placeholder="Touch and hold here, then Paste" spellcheck="false" autocomplete="off" autocapitalize="none"></textarea>
+        <p class="helper">Run Publish to My Website from the photo’s Share menu again if you have copied something else.</p>
+      </details>
     </section>
 
     <section id="unlock-panel" class="panel" aria-labelledby="unlock-heading">
@@ -101,7 +116,7 @@
       <button class="secondary" id="add-another" type="button">Add another project</button>
     </section>
 
-    <footer>For easy access on your iPhone, use Safari’s Share menu and choose Add to Home Screen.</footer>
+    <footer><a href="/upload/shortcut/">Install the Photos shortcut</a> to start from a photo’s Share menu. You can also add this page to your iPhone Home Screen.</footer>
   </main>
 </body>
 </html>

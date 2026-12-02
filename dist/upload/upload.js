@@ -1,4 +1,5 @@
 import { createPublisher } from './github-publisher.mjs?v=1';
+import { decodeSharedPhoto } from './shared-photo.mjs?v=1';
 
 (() => {
   const el = id => document.getElementById(id);
@@ -9,6 +10,8 @@ import { createPublisher } from './github-publisher.mjs?v=1';
     return;
   }
   const STORAGE_KEY = 'ishan-portfolio-github-token';
+  const fromPhotos = new URLSearchParams(location.search).get('from') === 'photos';
+  el('shared-photo-panel').hidden = !fromPhotos;
   let key = '';
   let publisher = null;
   let projects = [];
@@ -50,6 +53,7 @@ import { createPublisher } from './github-publisher.mjs?v=1';
   }
 
   function refreshButton() {
+    el('photo').required = !jpeg;
     el('publish-button').disabled = busy || !jpeg || !el('project-form').checkValidity();
   }
 
@@ -95,7 +99,11 @@ import { createPublisher } from './github-publisher.mjs?v=1';
       el('unlock-panel').hidden = true;
       el('project-form').hidden = false;
       status('unlock-status', '');
-      el('photo').focus();
+      if (jpeg) {
+        el('shared-photo-panel').hidden = true;
+        el('project-title').focus();
+      } else if (fromPhotos) el('import-photo').focus();
+      else el('photo').focus();
     } catch (error) {
       status('unlock-status', error.message, true);
     } finally { el('unlock-button').disabled = false; }
@@ -122,7 +130,8 @@ import { createPublisher } from './github-publisher.mjs?v=1';
     });
   }
 
-  el('photo').addEventListener('change', async () => {
+  async function preparePhoto(file) {
+    if (busy) return false;
     const version = ++imageVersion;
     jpeg = null;
     if (imageURL) URL.revokeObjectURL(imageURL);
@@ -130,8 +139,9 @@ import { createPublisher } from './github-publisher.mjs?v=1';
     el('photo-preview').hidden = true;
     el('photo-preview').removeAttribute('src');
     el('photo-placeholder').hidden = false;
+    el('shared-photo-thumbnail').hidden = true;
+    el('shared-photo-thumbnail').removeAttribute('src');
     refreshButton();
-    const file = el('photo').files[0];
     if (!file) return status('photo-status', '');
     if (file.size > 60 * 1024 * 1024) return status('photo-status', 'Choose a photo under 60 MB.', true);
     status('photo-status', 'Preparing your photo…');
@@ -158,8 +168,56 @@ import { createPublisher } from './github-publisher.mjs?v=1';
       el('photo-preview').hidden = false;
       el('photo-placeholder').hidden = true;
       status('photo-status', 'Photo ready. Location and camera metadata are removed.');
+      return true;
     } catch (error) { if (version === imageVersion) status('photo-status', error.message, true); }
     finally { if (version === imageVersion) refreshButton(); }
+    return false;
+  }
+
+  el('photo').addEventListener('change', () => preparePhoto(el('photo').files[0]));
+
+  async function importSharedPhoto(text) {
+    if (busy) return;
+    try {
+      const file = decodeSharedPhoto(text);
+      el('photo').value = '';
+      if (!await preparePhoto(file)) throw new Error('This shared photo could not be opened. Share it from Photos again, or choose it using the Photo button below.');
+      el('paste-shared-photo').value = '';
+      el('paste-fallback').open = false;
+      if (el('project-form').hidden) {
+        el('shared-photo-thumbnail').src = imageURL;
+        el('shared-photo-thumbnail').hidden = false;
+        status('shared-photo-status', 'Photo added. Connect your portfolio below to enter the caption and choose its position.');
+      } else {
+        el('shared-photo-panel').hidden = true;
+        el('project-title').focus();
+      }
+    } catch (error) {
+      status('shared-photo-status', error.message, true);
+    }
+  }
+
+  el('import-photo').addEventListener('click', async () => {
+    if (busy) return;
+    try {
+      // Safari requires a deliberate tap, followed by its Paste confirmation.
+      const text = await navigator.clipboard.readText();
+      await importSharedPhoto(text);
+    } catch {
+      el('paste-fallback').open = true;
+      status('shared-photo-status', 'Touch and hold in the box below, then choose Paste to bring in the photo from your Shortcut.', true);
+      el('paste-shared-photo').focus();
+    }
+  });
+
+  el('paste-shared-photo').addEventListener('paste', event => {
+    event.preventDefault();
+    importSharedPhoto(event.clipboardData?.getData('text/plain') || '');
+  });
+  el('paste-shared-photo').addEventListener('input', event => {
+    const text = event.target.value;
+    event.target.value = '';
+    if (text) importSharedPhoto(text);
   });
 
   ['project-title', 'wood', 'description', 'position'].forEach(id => {
@@ -184,6 +242,7 @@ import { createPublisher } from './github-publisher.mjs?v=1';
     form.append('request_id', requestId);
     const controls = [...el('project-form').querySelectorAll('input, textarea, select, button')];
     controls.forEach(control => { control.disabled = true; });
+    el('import-photo').disabled = true;
     el('publish-button').textContent = 'Publishing…';
     status('publish-status', 'Uploading your photo and project details…');
     try {
@@ -210,6 +269,7 @@ import { createPublisher } from './github-publisher.mjs?v=1';
     } finally {
       busy = false;
       controls.forEach(control => { control.disabled = false; });
+      el('import-photo').disabled = false;
       el('publish-button').textContent = 'Publish project';
       refreshButton();
     }
@@ -245,6 +305,10 @@ import { createPublisher } from './github-publisher.mjs?v=1';
     el('photo-preview').hidden = true;
     el('photo-preview').removeAttribute('src');
     el('photo-placeholder').hidden = false;
+    el('shared-photo-panel').hidden = true;
+    el('shared-photo-thumbnail').hidden = true;
+    el('shared-photo-thumbnail').removeAttribute('src');
+    status('shared-photo-status', '');
     status('photo-status', '');
     status('publish-status', '');
     previewText();

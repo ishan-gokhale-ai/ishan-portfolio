@@ -16,7 +16,9 @@ Create the token on GitHub and enter it privately on your own device. Never plac
 
 ## Daily use
 
-1. Choose one photo from Photos or take a new one.
+For the Photos Share-menu workflow, first install the signed **Publish to My Website** Shortcut from **https://ishangokhale.com/upload/shortcut/**. Open the downloaded `.shortcut` file in Shortcuts and tap **Add Shortcut**. The source is in `shortcuts/Publish-to-My-Website.cherri`.
+
+1. In Photos, open one photo, tap **Share**, then **Publish to My Website** in the action list. The uploader opens; tap **Import shared photo**, then **Paste** if iOS asks. Alternatively, open the uploader directly and choose a photo.
 2. Enter **Title**, **Wood type**, and **Description**, matching the existing portfolio. Separate wood species with ` | `.
 3. Choose **First**, **Last**, or **After [an existing project]**.
 4. Review the preview and tap **Publish project**.
@@ -45,7 +47,15 @@ The GitHub token can modify the selected repository's contents. Restricting it t
 
 ## Photos share menu
 
-The delivered interface is a mobile upload page that can be added to the Home Screen. A native **Photos → Share** Shortcut has not been installed or supplied as a signed Shortcut. It can be added separately if desired; the website uploader is usable without it.
+The signed **Publish to My Website** Shortcut is supplied at `/upload/Publish-to-My-Website.shortcut`, with installation instructions at `/upload/shortcut/`. It receives Images from the Share Sheet and rejects zero or multiple photos. It resizes the longest edge to 2400 pixels, converts to JPEG with metadata disabled, and copies a versioned base64 payload to a local-only clipboard that expires after ten minutes. It opens only the fixed URL `https://ishangokhale.com/upload/?from=photos`; no photo or credential is in the URL.
+
+The uploader remains the caption, placement, preview, and publishing interface. Its **Import shared photo** button reads the clipboard only after a deliberate tap; Safari may require a further Paste confirmation. A native paste field is available if clipboard API access is unavailable. Only the exact photo payload format is accepted, and it is decoded and re-encoded as an image before publication. No photo is sent to GitHub until Publish.
+
+Import is available before GitHub authentication so copying a GitHub token cannot overwrite the only photo copy. The imported photo stays in page memory while connecting. If anything else is copied before import, or ten minutes elapse, run the Shortcut again. Use the same browser for your remembered GitHub connection; the Shortcut opens the default browser.
+
+The main portfolio and its public navigation contain no links to `/upload/` or the installation page. Both pages have `noindex, nofollow` metadata and response headers. They remain directly accessible by URL; obscurity is not authentication, and publishing still requires a valid repository token.
+
+The Shortcut was compiled with Cherri v2.4.0 and signed through the official Cherri Playground’s HubSign export. Only the credential-free workflow definition was submitted for signing; no personal photo or token was involved. The compiled action graph and browser handoff are checked here, but installation and execution on a physical iPhone require the owner’s first run.
 
 ## Sources
 
@@ -53,3 +63,6 @@ The delivered interface is a mobile upload page that can be added to the Home Sc
 - [GitHub: Fine-grained personal access tokens](https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/managing-your-personal-access-tokens)
 - [GitHub: Cross-origin API requests](https://docs.github.com/en/rest/using-the-rest-api/using-cors-and-jsonp-to-make-cross-origin-requests)
 - [GitHub: Git trees and atomic commits](https://docs.github.com/en/rest/git/trees)
+
+- [Apple: Run a shortcut from another app](https://support.apple.com/guide/shortcuts/launch-a-shortcut-from-another-app-apd163eb9f95/ios)
+- [WebKit: Clipboard access and explicit paste](https://webkit.org/blog/10855/async-clipboard-api/)
