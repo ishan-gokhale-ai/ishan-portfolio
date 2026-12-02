@@ -10,8 +10,23 @@ Personal design and woodworking portfolio. Static HTML, CSS, JavaScript and loca
 - Build output directory: dist
 - Root directory: leave blank
 
+Cloudflare automatically builds and publishes pushes to the production branch. No Cloudflare account changes, Functions, runtime secrets, or database are needed for the uploader.
+
 ## Editing
 
-Edit content.json for project titles, wood species and captions. Edit intro.json for the biography. Run python3 build.py to regenerate HTML. Layout and animation live in dist/style.css and dist/intro.js. Keep original photo proportions and the approved captions.
+Edit content.json for project titles, wood species and descriptions. Edit intro.json for the biography. Run python3 build.py to regenerate HTML. Layout and animation live in dist/style.css and dist/intro.js. Keep original photo proportions and the approved captions. Photos and projects are paired arrays; their ordering is the portfolio ordering.
 
-All 30 photographs and fonts are included. No API keys, database or paid runtime are required. Cloudflare publishes updates from the production branch automatically once connected.
+## Publish from an iPhone
+
+Open `/upload/` in Safari. Connect it with a fine-grained GitHub token restricted to this repository with Contents read/write permission. Choose one photo; enter the title, wood type, and description; then choose First, Last, or the existing project it should follow. Review the preview and publish. Add the page to the iPhone Home Screen for quick access.
+
+The browser prepares a JPEG, removes photo metadata, and commits the image and both project manifests to GitHub in one atomic update. Cloudflare's existing Git integration then publishes it. The token is entered privately on the user's device and sent only to GitHub; optional device storage is off by default. Disconnect removes the locally saved copy. See [PUBLISHING.md](PUBLISHING.md) for setup and maintenance.
+
+### Checks
+
+```sh
+python3 -m unittest discover -s tests -p 'test_build.py' -v
+node --test tests/publish.test.mjs
+node --check dist/upload/upload.js
+python3 build.py
+```
