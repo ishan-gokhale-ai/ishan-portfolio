@@ -97,6 +97,20 @@
   },
   {
     "number": 5,
+    "source": "upload-eca84e3a-05b8-452e-b371-156f2a3edfad.jpg",
+    "sha256": "9a02394bbd9157961f9281f46fbc58117b5e0bf71ae4a1de6a70cceaaf04266f",
+    "width": 2400,
+    "height": 1800,
+    "variants": [
+      {
+        "path": "/assets/projects/uploads/eca84e3a-05b8-452e-b371-156f2a3edfad.jpg",
+        "width": 2400,
+        "height": 1800
+      }
+    ]
+  },
+  {
+    "number": 6,
     "source": "05 redwood burl with bowties.JPG",
     "sha256": "3d5b6411b83a3be5531afb6e4d912c9f2e7478e44673b29521dcd9c8e182e306",
     "width": 5712,
@@ -120,7 +134,7 @@
     ]
   },
   {
-    "number": 6,
+    "number": 7,
     "source": "06 rosewood box.jpeg.webp",
     "sha256": "0773367ab0729ca589ac0495db38f967313ea86ac16f3f849e8a7edc9a02072b",
     "width": 2500,
@@ -144,7 +158,7 @@
     ]
   },
   {
-    "number": 7,
+    "number": 8,
     "source": "07 dog crate.jpeg",
     "sha256": "b70b763b2d9414edcad3130ac5a054fefe8cb616a7d0b90dcdf760e60d311a6f",
     "width": 2698,
@@ -168,7 +182,7 @@
     ]
   },
   {
-    "number": 8,
+    "number": 9,
     "source": "08 serving tray - tiled - blue.JPG",
     "sha256": "dc36db0136a4821ad9474b36613a51ce651428da700ab96074dbf9a943ee4b0f",
     "width": 4032,
@@ -192,7 +206,7 @@
     ]
   },
   {
-    "number": 9,
+    "number": 10,
     "source": "09 side table.jpeg",
     "sha256": "411dd5b14f667ea40e7863da4d3e54cff3aacf2d2d25a4005ae741c41e8388fd",
     "width": 3024,
@@ -216,7 +230,7 @@
     ]
   },
   {
-    "number": 10,
+    "number": 11,
     "source": "10 tablewear - dragonfly.jpg.webp",
     "sha256": "8c9e34c80e01a1e0ef8c2cf6483ed71c0b2ac7339d731057f61b7945315bce58",
     "width": 1280,
@@ -235,7 +249,7 @@
     ]
   },
   {
-    "number": 11,
+    "number": 12,
     "source": "11 chess board.jpeg",
     "sha256": "38438425ea532abebe600d1ad047c38c8d615a903c2ec70392b096156003ea6f",
     "width": 3684,
@@ -259,7 +273,7 @@
     ]
   },
   {
-    "number": 12,
+    "number": 13,
     "source": "12 cheese board - wood inlay - personalized.jpeg",
     "sha256": "dc4cd0102a0dbb517d3df6fc8e24a3451a8645769adb9612768bebc667241c3a",
     "width": 3896,
@@ -283,7 +297,7 @@
     ]
   },
   {
-    "number": 13,
+    "number": 14,
     "source": "13 coasters and honey stick.jpg.webp",
     "sha256": "46f7d0ec37ef888824f1c4ebb6848e4f8baf37ecd4ffea435c4feecf026c5446",
     "width": 768,
@@ -302,7 +316,7 @@
     ]
   },
   {
-    "number": 14,
+    "number": 15,
     "source": "14 garden furniture.jpeg",
     "sha256": "ca5c28aae29a98a6a03f13327442319ac2e6c381ace6ef6d160b5da0ff03c52f",
     "width": 4032,
@@ -326,7 +340,7 @@
     ]
   },
   {
-    "number": 15,
+    "number": 16,
     "source": "15 step stool.jpeg",
     "sha256": "c0fa2a468d7f1e95a1a3584cbff941fc48176f1a929437942108716e39c5364a",
     "width": 4032,
@@ -350,7 +364,7 @@
     ]
   },
   {
-    "number": 16,
+    "number": 17,
     "source": "16 phone charger.JPG",
     "sha256": "4b9cd1a1e4f631e093f2cc306fe99f3eb09510e059fe268b209ac2692f72b814",
     "width": 4284,
@@ -374,7 +388,7 @@
     ]
   },
   {
-    "number": 17,
+    "number": 18,
     "source": "17 cake slice and coasters.JPG",
     "sha256": "bd11f216e18448edd57c5ee477c50038f1b664304159ad29f6bbc946fc7d298f",
     "width": 4284,
@@ -398,7 +412,7 @@
     ]
   },
   {
-    "number": 18,
+    "number": 19,
     "source": "18 cheese board - wood inlay.JPG",
     "sha256": "a77da91d62f9071e193edb373d9f43e3e27127802888142c24d3b360d90a9cde",
     "width": 5616,
@@ -422,7 +436,7 @@
     ]
   },
   {
-    "number": 19,
+    "number": 20,
     "source": "19 cutting board - checkered.jpeg",
     "sha256": "c6d8f4cf9465a4854cb560dd67d83c27a255b16b9ec9c9e2c434e0fe9727a414",
     "width": 3024,
@@ -446,7 +460,7 @@
     ]
   },
   {
-    "number": 20,
+    "number": 21,
     "source": "20 cutting baord - magnetic.jpeg",
     "sha256": "d4e3e7c83dc29a28d392faf4358e0335af5e10787daa8aa77c5127688c341a77",
     "width": 5712,
@@ -470,7 +484,7 @@
     ]
   },
   {
-    "number": 21,
+    "number": 22,
     "source": "21 serving tray - military.JPG",
     "sha256": "a35b20051084401b23977546b8173a6f03b3aa025e6646a82d52e615a98613c2",
     "width": 5712,
@@ -494,7 +508,7 @@
     ]
   },
   {
-    "number": 22,
+    "number": 23,
     "source": "22 pikler triangle.jpeg",
     "sha256": "df948b69ef205c8bf7ceeca6771d5f2241b5c49cc14163d8aed5ee0087bcfecc",
     "width": 4284,
@@ -518,7 +532,7 @@
     ]
   },
   {
-    "number": 23,
+    "number": 24,
     "source": "23 pizza peel.jpeg",
     "sha256": "fd57acc0493c037adaa8d47e01d56d354d1bbc98aa4271c0de32dafa1fda8e01",
     "width": 4032,
@@ -542,7 +556,7 @@
     ]
   },
   {
-    "number": 24,
+    "number": 25,
     "source": "24 serving tray - tiled.jpeg",
     "sha256": "a4bbf23ef91bdf39732106d2a7714b00e8707a89e0aeebfa7588f091fc082a2a",
     "width": 5712,
@@ -566,7 +580,7 @@
     ]
   },
   {
-    "number": 25,
+    "number": 26,
     "source": "25 shot glasses.JPG",
     "sha256": "575cde153e7e7f4478f50bc45198cb238b57724923a78aa5d2d323f208e3346f",
     "width": 5712,
@@ -590,7 +604,7 @@
     ]
   },
   {
-    "number": 26,
+    "number": 27,
     "source": "26 serving tray - dragonfly - message.jpeg",
     "sha256": "74158260b5d469362fe25042a12433976b09f2860bf90caeada1834bc0ea1a8a",
     "width": 5712,
@@ -614,7 +628,7 @@
     ]
   },
   {
-    "number": 27,
+    "number": 28,
     "source": "27 serving trays - brass inlaid.JPG",
     "sha256": "7c3a8eeff84531beb805d439deb0951018c7c0583b67fa0ea701c6fbb6d2f8fd",
     "width": 5712,
@@ -638,7 +652,7 @@
     ]
   },
   {
-    "number": 28,
+    "number": 29,
     "source": "28 swedish ladder.jpeg",
     "sha256": "eee00c8d11f66d916a64bf574a1c44ad510447d2be1c926bef4e30efc4f6d263",
     "width": 3024,
@@ -662,7 +676,7 @@
     ]
   },
   {
-    "number": 29,
+    "number": 30,
     "source": "29 desk valet.JPG",
     "sha256": "a484670853013cbfa5925d43d036f15f8eba80bf6cf4744ce63157c48ad76e88",
     "width": 5423,
@@ -686,7 +700,7 @@
     ]
   },
   {
-    "number": 30,
+    "number": 31,
     "source": "30 pergola.jpeg",
     "sha256": "9d12d12adb1a157f2e0d3bc0ef843381e27bc18ed977b98768b3a035985c94a3",
     "width": 3024,
