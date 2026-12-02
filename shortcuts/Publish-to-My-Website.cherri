@@ -1,0 +1,49 @@
+// Native Photos Share-menu handoff. Contains no credentials or network uploads.
+// Action definitions: electrikmilk/cherri v2.4.0, commit 76c00d89dcc156b40da8b4ced5d206365b30762a.
+#define name Publish to My Website
+#define color darkgray
+#define glyph camera
+#define version 18.4
+#define inputs image
+#define from sharesheet
+#define noinput stopwith "In Photos, choose one photo, tap Share, then Publish to My Website."
+
+#include 'actions/images'
+#include 'actions/crypto'
+#include 'actions/sharing'
+#include 'actions/web'
+#include 'actions/calendar'
+
+// Explicit key from actions/crypto.cherri; the release's short helper omits it.
+action 'base64encode' encodePhoto(variable image: 'WFInput'): text {
+    "WFEncodeMode": "Encode",
+    "WFBase64LineBreakMode": "None"
+}
+
+// Refuse multiple selections before any image is chosen or clipboard is changed.
+const inputCount = count(ShortcutInput)
+if inputCount != 1 {
+    alert("Please share exactly one photo at a time.", "Publish to My Website")
+    stop()
+}
+
+const images = getImages(ShortcutInput)
+const imageCount = count(images)
+if imageCount != 1 {
+    alert("This item could not be read as one photo. Share a still photo from Photos.", "Publish to My Website")
+    stop()
+}
+
+const photo = getFirstItem(images)
+const resized = resizeImageByLongestEdge(photo, "2400")
+const jpeg = convertToJPEG(resized, 0.85, false)
+const encoded = encodePhoto(jpeg)
+const payload = text("ISHAN_PHOTO_V1:{encoded}")
+
+// Keep image data on this device and expire the temporary clipboard after 10 minutes.
+const expires = adjustDate(CurrentDate, "Add", qty(10, "min"))
+setClipboard(payload, true, expires)
+
+// A fixed URL carries no image, caption, token or clipboard data.
+// The user taps Import shared photo on the page, then reviews and publishes there.
+openURL("https://ishangokhale.com/upload/?from=photos")
