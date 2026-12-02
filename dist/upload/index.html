@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#000000">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="My portfolio">
+  <title>Add a project — Ishan Gokhale</title>
+  <link rel="stylesheet" href="/fonts.css?v=4">
+  <link rel="stylesheet" href="/upload/upload.css?v=1">
+  <script src="/upload/upload.js?v=1" defer></script>
+</head>
+<body>
+  <header class="masthead"><a href="/">Ishan Gokhale</a><span>Portfolio</span></header>
+  <main>
+    <section class="intro" aria-labelledby="page-title">
+      <p class="eyebrow">FROM YOUR WORKSHOP</p>
+      <h1 id="page-title">Add a project.</h1>
+      <p>A photo, a few details, and its place in your portfolio.</p>
+    </section>
+
+    <section id="unlock-panel" class="panel" aria-labelledby="unlock-heading">
+      <h2 id="unlock-heading">Your publishing key</h2>
+      <p class="muted">Enter your key to add work to the website.</p>
+      <form id="unlock-form" method="post" action="/upload/">
+        <input class="visually-hidden" name="username" autocomplete="username" value="Ishan Gokhale" tabindex="-1" aria-hidden="true">
+        <label for="publishing-key">Publishing key</label>
+        <input id="publishing-key" type="password" name="password" autocomplete="current-password" required autocapitalize="none" spellcheck="false">
+        <label class="checkbox"><input id="remember-key" type="checkbox"> Remember on this device</label>
+        <button id="unlock-button" type="submit">Continue</button>
+      </form>
+      <p id="unlock-status" class="status" role="status" aria-live="polite"></p>
+    </section>
+
+    <form id="project-form" hidden>
+      <div class="form-layout">
+        <section class="panel details" aria-labelledby="details-heading">
+          <div class="section-heading"><h2 id="details-heading">Project details</h2><button type="button" class="text-button" id="lock-button">Lock</button></div>
+          <label for="photo">Photo</label>
+          <input id="photo" name="photo" type="file" accept="image/*" required aria-describedby="photo-help">
+          <p class="helper" id="photo-help">Choose one photo from your library or take a new one. Its proportions stay the same.</p>
+          <p id="photo-status" class="status" role="status" aria-live="polite"></p>
+
+          <label for="project-title">Title</label>
+          <input id="project-title" type="text" name="title" maxlength="120" required placeholder="Tamboti ring box" autocomplete="off">
+          <label for="wood">Wood type</label>
+          <input id="wood" type="text" name="wood" maxlength="200" required placeholder="Tamboti | Maple" autocomplete="off" aria-describedby="wood-help">
+          <p class="helper" id="wood-help">Use | between woods, as on your existing projects.</p>
+          <label for="description">Description</label>
+          <textarea id="description" name="description" maxlength="1000" rows="4" required placeholder="Book-matched grain wraps around a small box made to hold a single ring."></textarea>
+
+          <label for="position">Place in the lineup</label>
+          <select id="position" name="position" required aria-describedby="position-help"><option value="">Choose a position</option></select>
+          <p class="helper" id="position-help">Choose First, Last, or the project your photo should follow.</p>
+        </section>
+
+        <section class="preview-column" aria-labelledby="preview-heading">
+          <p class="eyebrow" id="preview-heading">YOUR PROJECT PREVIEW</p>
+          <div class="preview">
+            <div id="photo-placeholder" class="photo-placeholder">Your photo will appear here</div>
+            <img id="photo-preview" alt="Selected project photo" hidden>
+            <div class="preview-copy">
+              <h2 id="title-preview">Project title</h2>
+              <p class="wood" id="wood-preview">Wood type</p>
+              <p class="sentence" id="description-preview">Your description will appear here.</p>
+            </div>
+          </div>
+          <div class="publish-panel">
+            <p id="placement-preview" class="helper">Choose where this project belongs.</p>
+            <button id="publish-button" type="submit" disabled>Publish project</button>
+            <p class="helper">Your photo and all three text fields will be published together.</p>
+            <p id="publish-status" class="status" role="status" aria-live="polite"></p>
+          </div>
+        </section>
+      </div>
+    </form>
+
+    <section id="success-panel" class="panel success" hidden aria-labelledby="success-heading">
+      <p class="eyebrow">PROJECT SUBMITTED</p>
+      <h2 id="success-heading">Your project is publishing.</h2>
+      <p id="success-detail">The website is updating. This page will check when your project is live.</p>
+      <a class="button" id="view-project" href="/">View portfolio</a>
+      <button class="secondary" id="add-another" type="button">Add another project</button>
+    </section>
+
+    <footer>For easy access on your iPhone, use Safari’s Share menu and choose Add to Home Screen.</footer>
+  </main>
+</body>
+</html>
